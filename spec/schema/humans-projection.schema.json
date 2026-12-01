@@ -166,6 +166,13 @@
                     "nothing"
                   ],
                   "description": "What the last line holds; never invent an action or a question to fill it."
+                },
+                "sentences": {
+                  "enum": [
+                    "simple",
+                    "natural"
+                  ],
+                  "description": "simple: short sentences, one idea each; the wording gets simpler, never the content."
                 }
               },
               "minProperties": 1

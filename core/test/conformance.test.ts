@@ -22,7 +22,7 @@ ajv.addSchema(json(root,'schema/humans.schema.json'));
 const groupSchema = ajv.compile(json(root,'schema/humans-group.schema.json'));
 const projectionSchema = ajv.compile(json(root,'schema/humans-projection.schema.json'));
 it('same shared parser outcomes with reference and standalone validators', () => { expect(assertParsers(root,parseProfile,reference)).toBeGreaterThan(200); });
-it('all group vectors, schema and reference differential', () => { expect(assertGroups(root,mergeAudience,(p: string) => parseProfile(readFileSync(p)).profile ?? null,groupSchema,merge)).toBe(46); });
+it('all group vectors, schema and reference differential', () => { expect(assertGroups(root,mergeAudience,(p: string) => parseProfile(readFileSync(p)).profile ?? null,groupSchema,merge)).toBe(48); });
 describe('merge selector presence matches the normative API', () => {
   const untouchedProfiles = new Proxy<Array<Profile | null>>([], {
     /** Fail on any profile access, proving selector rejection happens before the merge reads its input. */

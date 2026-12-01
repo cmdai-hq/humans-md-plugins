@@ -234,7 +234,7 @@ for (const c of withholding.cases) {
   validWith(validNote, c.text, `withholding note ${JSON.stringify(c.text)}`);
 }
 for (const c of withholding.serialization) assert.equal(JSON.stringify(c.text), c.json_string);
-assert.equal(Object.values(schema.$defs).filter(x => ['What I read.','What I decide.','When to interrupt me.'].includes(x.description)).reduce((n,x)=>n+Object.keys(x.properties).length,0),25);
+assert.equal(Object.values(schema.$defs).filter(x => ['What I read.','What I decide.','When to interrupt me.'].includes(x.description)).reduce((n,x)=>n+Object.keys(x.properties).length,0),26);
 for (const c of json('tests/requests.json').rejected_arguments) {
   assert.equal(c.control_must_succeed, true);
   assert(!('state' in c.control_request) && !('activeStates' in c.control_request));
@@ -302,7 +302,7 @@ assert.deepEqual(projectedText(groupSchema, groupSchema), { patterned: {}, free:
 const pinnedConflictValues = Object.fromEntries(groupSchema.properties.conflicts.items.allOf.map(rule => [rule.if.properties.field.const, rule.then.properties.values.items.properties.value]));
 assert.deepEqual(Object.keys(pinnedConflictValues).sort(), [...conflictFields].sort(), 'every conflict field pins its values');
 for (const [field, value] of Object.entries(pinnedConflictValues)) assert(Array.isArray(value.enum) || value.type === 'integer', `conflict values of ${field} are closed`);
-console.log('PASS vocabulary bijection, 25 preference fields, derived schema blocks, self-contained projection and group schemas, closed projection and group shapes with notes as the only unconstrained string, note audience and encoding vectors, state-request positive controls');
+console.log('PASS vocabulary bijection, 26 preference fields, derived schema blocks, self-contained projection and group schemas, closed projection and group shapes with notes as the only unconstrained string, note audience and encoding vectors, state-request positive controls');
 
 const behavior = json('tests/behavior.json').cases;
 const permission = behavior.find(c => c.id === 'repository-permission-wins');
@@ -347,7 +347,7 @@ for (const p of docPaths) {
 const inventory = [...docPaths.filter(p => !p.startsWith('tests/')), 'LICENSE','tools/LICENSE', ...files('schema'), ...files('examples'), ...files('tests')].sort();
 assert.equal(new Set(inventory).size, inventory.length);
 const manifest = {
-  contract: '0.3-draft.2026-11-11.1',
+  contract: '0.3-draft.2026-12-01.1',
   status: 'draft',
   repository: 'https://github.com/cmdai-hq/HUMANS.md',
   source_revision_note: 'Content manifest for this contract revision. Consumers also pin the canonical commit that contains these files.',

@@ -63,6 +63,10 @@
         "one_question": "End with the single most useful open question, if there is one; it counts toward deciding.asks_per_message.",
         "nothing": "End when the content ends, with no closing offer, question or next step."
       },
+      "reading.sentences": {
+        "simple": "Write short sentences, one idea each and about twenty words at most, in the active voice, with literal wording and the same word for the same thing; simplify the wording, never the content.",
+        "natural": "Write sentences of natural length and rhythm."
+      },
       "deciding.reversible": {
         "decide_and_report": "For a reversible choice you are already allowed to make, decide and report it; this grants no permission.",
         "ask": "Ask before settling a reversible choice within the task."

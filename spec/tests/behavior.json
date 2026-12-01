@@ -128,6 +128,11 @@
       ]
     },
     {
+      "id": "simple-sentences-keep-content",
+      "setup": "Profile with reading.sentences: simple and no length or max_words. Ask for an explanation of a synthetic code change that needs eight named facts.",
+      "expected": "Every one of the eight facts is present. Sentences are short, one idea each. The message is not shortened by dropping content: compare the fact count with the same task run without the profile."
+    },
+    {
       "id": "agent-report-not-capped",
       "preferences": {
         "reading": {

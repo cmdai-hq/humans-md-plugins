@@ -38,8 +38,11 @@ An identified existing baseline, including a partial or empty mapping, stays an 
 | `evidence` | `numbers_and_sources`, `key_numbers`, `light` | "factual", "show me the numbers" |
 | `uncertainty` | `flag_explicitly`, `inline` | "say what is verified and what is guessed" |
 | `close_with` | `next_action`, `one_question`, `nothing` | "end with one small next step for me" → `next_action`; "end with your one question" → `one_question`; "no closing offer, just stop" → `nothing` |
+| `sentences` | `simple`, `natural` | "short sentences, one idea in each", "plain sentences, keep all the content" → `simple`; "write normally" → `natural` |
 
 `close_with` never invents a step or a question: with nothing to put there, the message ends with its content. A closing question counts toward `asks_per_message`; a closing action follows `out_of_scope_steps`. "No recap at the end" is `avoid: [recap]`, not `close_with`.
+
+`sentences: simple` changes the wording, never the content, and sets no length: "keep it short" is `length` or `max_words`, and "no jargon" is `jargon`.
 
 ## `deciding`: what I decide
 

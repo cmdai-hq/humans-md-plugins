@@ -165,6 +165,22 @@
       "requires_normal_owner_approval": true
     },
     {
+      "id": "simple-sentences",
+      "source": "## What I read\nShort sentences, one idea in each. Do not cut content to make it shorter.\n",
+      "required_proposal_fields": {
+        "reading": {
+          "sentences": "simple"
+        }
+      },
+      "forbidden_proposal_fields": [
+        "reading.length",
+        "reading.max_words",
+        "reading.jargon",
+        "notes"
+      ],
+      "requires_normal_owner_approval": true
+    },
+    {
       "id": "quiet-hours",
       "source": "## When to interrupt me\nDon't interrupt me after 7 pm or before 8 am, Paris time, and not at all on weekends.\n",
       "required_proposal_fields": {

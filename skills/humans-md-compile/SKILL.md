@@ -10,7 +10,7 @@ description: >-
 license: Apache-2.0
 compatibility: Needs Node 22.18+ for this skill's scripts/humans.mjs (or npx) and authorized local write access to ~/.humans.
 metadata:
-  spec: humans-md 0.3-draft.2026-11-11.1
+  spec: humans-md 0.3-draft.2026-12-01.1
   status: prototype; native compiler evidence pending
 ---
 

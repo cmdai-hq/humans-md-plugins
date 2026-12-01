@@ -2,7 +2,7 @@
 
 A portable file of preferences you approve: how agents write to you, ask for decisions, and interrupt you. It can also hold personal information you choose to share. An integration is required; the file name alone does not make an agent load it.
 
-- Status: unpublished draft; contract revision **0.3-draft.2026-11-11.1**; not a stable release.
+- Status: unpublished draft; contract revision **0.3-draft.2026-12-01.1**; not a stable release.
 - Canonical source: [cmdai-hq/HUMANS.md](https://github.com/cmdai-hq/HUMANS.md). Mirrors pin a source commit and package checksums; the version string alone cannot identify a draft revision.
 - Normative package: this document, [vocabulary](VOCABULARY.md), [profile schema](schema/humans.schema.json), [projection schema](schema/humans-projection.schema.json), [group schema](schema/humans-group.schema.json), [instruction sentences](schema/instructions.json), and [vectors](tests/README.md).
 - Governance and version policy: [CONTRIBUTING.md](CONTRIBUTING.md). Changes and rule successors: [CHANGELOG.md](CHANGELOG.md), [CONFORMANCE.md](CONFORMANCE.md).
@@ -31,7 +31,7 @@ Conformance is declared by role and capability:
 
 | Level | Required behavior |
 |---|---|
-| File / strict writer | All file, YAML and profile-schema rules, all 25 preference fields, approved changes and visibility; no unknown keys or values |
+| File / strict writer | All file, YAML and profile-schema rules, all 26 preference fields, approved changes and visibility; no unknown keys or values |
 | Core consumer | Bounded parsing and permissive reading of the supported versions (§ 11), visibility, all three preference blocks, languages, avoid, voluntary notes, staleness, deterministic projection, absence behavior and hierarchy |
 | Context extension | Adds declared role, knowledge and decisions to the projection with context staleness |
 | Identity / directory extension | Authenticated resolution and sharing policy; never emits directory prose as model instructions |
@@ -106,6 +106,9 @@ New-profile compilers SHOULD propose explicit `visibility: private`. They MUST p
 | `evidence` | `numbers_and_sources`, `key_numbers`, `light` | How much proof to show |
 | `uncertainty` | `flag_explicitly`, `inline` | `flag_explicitly`: say what was checked and what was assumed |
 | `close_with` | `next_action`, `one_question`, `nothing` | What the last line holds: one small, concrete action the recipient can take right away; the single most useful open question; or nothing after the content (no closing offer, question or next step) |
+| `sentences` | `simple`, `natural` | Sentence form. `simple`: short sentences, one idea each; `natural`: sentences of ordinary length and rhythm, none of the rules of `simple` |
+
+`sentences: simple` asks for sentences of one idea each and about twenty words at most, in the active voice, with literal wording and the same word for the same thing throughout the message. It changes the wording, never the content: no fact, step, figure or caveat is dropped to make a sentence shorter, and a point that needs more room takes more sentences. It does not decide which terms are used: `jargon` does, and where `jargon` is absent the terms of the task's domain stay. It sets no length: `length` and `max_words` do. It names no external standard: the sentence in [instructions.json](schema/instructions.json) carries the rules, drawn from controlled-language and plain-language practice, so that an agent never has to recall a standard from memory. The twenty-word figure is a target, not a count a validator checks.
 
 `close_with` never invents an action or a question: with nothing to put there, the message ends with its content. A closing question counts toward `asks_per_message`, and a closing action follows `out_of_scope_steps`.
 
@@ -175,7 +178,7 @@ A compiler may propose context from a résumé only when the owner supplies or a
 
 ### 3.7 Stored variants, no activation
 
-`states` may store `incident`, `low_bandwidth`, `focus`, `mobile`, each a partial mapping of the 24 preference fields other than `quiet_hours`, using their unique bare names. These variants and `interrupting.when_focused` are **inactive** in this draft. Consumers MUST NOT apply, infer or project them. Public individual, group and CLI entry points MUST reject a caller-supplied `state` or `activeStates` argument, even if empty or paired with `owner: true`; silently ignoring it is not sufficient. There is no channel-state exception.
+`states` may store `incident`, `low_bandwidth`, `focus`, `mobile`, each a partial mapping of the 25 preference fields other than `quiet_hours`, using their unique bare names. These variants and `interrupting.when_focused` are **inactive** in this draft. Consumers MUST NOT apply, infer or project them. Public individual, group and CLI entry points MUST reject a caller-supplied `state` or `activeStates` argument, even if empty or paired with `owner: true`; silently ignoring it is not sufficient. There is no channel-state exception.
 
 A future activation extension needs a separate versioned contract: authenticated owner/channel authority, attested provenance, start time, default expiry of 2 hours, maximum 12 hours, withdrawal on expiry, order `incident` then `low_bandwidth` then `focus` then `mobile`, and no activation history. These are requirements for future work, not active features or promises that the prototype already meets. Neither a boolean supplied by an agent nor an id claim is authentication.
 
@@ -318,6 +321,7 @@ Zero members yields `{ "humans_group": "0.3", "coverage": { "with_profile": 0, "
 | `evidence` | majority | `key_numbers` |
 | `uncertainty` | `flag_explicitly` if anyone sets it | otherwise `inline` |
 | `close_with` | majority | `nothing` |
+| `sentences` | `simple` if anyone sets it | otherwise `natural` |
 | `reversible` | `ask` if anyone sets it | otherwise `decide_and_report` |
 | `batch_questions` | majority | `end_of_task` |
 | `default_answer` | `always` if anyone sets it | otherwise `when_obvious` |
@@ -359,7 +363,7 @@ A compiler that writes `HUMANS.md` puts these three YAML comment lines right aft
 
 They serve an agent that reads the raw file despite § 5, which has no other documentation. Consumers ignore them like any YAML comment and never project them (§ 6.1). Validators MUST NOT require, check or rewrite them: an edited or missing header changes nothing about validity. A compiler MAY write the same lines in other profile files it writes. A later version updates the version in the first line.
 
-The header is part of the frontmatter: its 288 bytes count toward the 20,480-byte limit (§ 3.1). With every field at its maximum ASCII length, the header and block YAML, the frontmatter takes 4,238 bytes without stored variants and 7,482 bytes with all four (byte vectors `maximal-me-header-no-variants` and `maximal-me-header-all-variants`), well within the limit even with four-byte characters in every text field. A compiler that cannot fit the approved fields together with the header reports the overflow like any other bound; it never drops the header or a field silently.
+The header is part of the frontmatter: its 288 bytes count toward the 20,480-byte limit (§ 3.1). With every field at its maximum ASCII length, the header and block YAML, the frontmatter takes 4,259 bytes without stored variants and 7,595 bytes with all four (byte vectors `maximal-me-header-no-variants` and `maximal-me-header-all-variants`), well within the limit even with four-byte characters in every text field. A compiler that cannot fit the approved fields together with the header reports the overflow like any other bound; it never drops the header or a field silently.
 
 The source is not sent to recipients as part of this workflow. An approved note is served to the owner's own agent only and may be processed by that agent's provider; it stays in the file, where anyone who holds the file can read it. Visibility cannot retract a file that was separately published or already copied. Provider retention policies are outside the format's control.
 

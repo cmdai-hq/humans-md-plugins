@@ -29,7 +29,7 @@ export interface Profile {
   languages?: string[];
   updated: string;
   visibility?: "org" | "anyone_with_file" | "private";
-  reading?: Partial<Record<"lead_with" | "length" | "structure" | "technical_depth" | "jargon" | "tone" | "evidence" | "uncertainty" | "close_with", string>> & { visual?: string[]; max_words?: number };
+  reading?: Partial<Record<"lead_with" | "length" | "structure" | "technical_depth" | "jargon" | "tone" | "evidence" | "uncertainty" | "close_with" | "sentences", string>> & { visual?: string[]; max_words?: number };
   deciding?: Block;
   interrupting?: Partial<Record<"interrupt_for" | "group_by" | "when_focused" | "channel_hint" | "progress_updates", string>> & { quiet_hours?: QuietHours };
   context?: { role?: string; knows_well?: string[]; knows_little?: string[]; decides?: string[]; context_updated?: string };
