@@ -140,6 +140,13 @@
           ],
           "description": "What the last line holds; never invent an action or a question to fill it."
         },
+        "sentences": {
+          "enum": [
+            "simple",
+            "natural"
+          ],
+          "description": "simple: short sentences, one idea each; the wording gets simpler, never the content."
+        },
         "appendix_depth": {
           "enum": [
             "balanced",
@@ -317,6 +324,7 @@
               "reading.evidence",
               "reading.uncertainty",
               "reading.close_with",
+              "reading.sentences",
               "deciding.reversible",
               "deciding.batch_questions",
               "deciding.default_answer",
@@ -671,6 +679,37 @@
                           "nothing"
                         ],
                         "description": "What the last line holds; never invent an action or a question to fill it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "reading.sentences"
+                }
+              },
+              "required": [
+                "field"
+              ]
+            },
+            "then": {
+              "properties": {
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "enum": [
+                          "simple",
+                          "natural"
+                        ],
+                        "description": "simple: short sentences, one idea each; the wording gets simpler, never the content."
                       }
                     }
                   }
@@ -1050,7 +1089,7 @@
           }
         ]
       },
-      "maxItems": 22
+      "maxItems": 23
     }
   },
   "$defs": {
