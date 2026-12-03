@@ -1,6 +1,7 @@
 // Model-free checks of the Google Antigravity plugin, as shipped. Run: node --test
 // Sources: https://antigravity.google/docs/plugins and https://antigravity.google/docs/hooks
-// (checked 2026-10-17), and the hooks guide embedded in agy 1.4.0.
+// (checked 2026-10-17, again 2026-12-03 with https://antigravity.google/docs/build-plugins and
+// https://antigravity.google/docs/skills), and the hooks guide embedded in agy 1.4.0.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -44,7 +45,7 @@ test('the manifest follows the Antigravity plugin reference', () => {
   assert.ok(manifest.description.length <= 160, 'the Marketplace card shows at most 160 characters');
   assert.equal(manifest.version, json(join(root, 'packages/humans-md/package.json')).version);
   // Native plugins: hooks.json at the plugin root, nothing inside a manifest folder.
-  assert.deepEqual(readdirSync(plugin).sort(), ['LICENSE', 'NOTICE', 'README.md', 'hooks', 'hooks.json', 'plugin.json', 'scripts']);
+  assert.deepEqual(readdirSync(plugin).sort(), ['LICENSE', 'NOTICE', 'README.md', 'hooks', 'hooks.json', 'plugin.json', 'scripts', 'skills']);
   assert.match(readFileSync(join(plugin, 'NOTICE'), 'utf8'), /CC BY 4\.0[\s\S]*ISC License/);
   assert.match(readFileSync(join(plugin, 'LICENSE'), 'utf8'), /Apache License/);
   // Installed from its /tree/main/plugins/antigravity address. No manifest at the repository root:
@@ -152,7 +153,9 @@ test('the hook emits the documented envelope around the CLI context, byte for by
 });
 
 test('SessionStart loads the profile whatever else the payload counts', () => {
-  for (const fields of [{}, { invocationNum: 0, initialNumSteps: 1 }, { invocationNum: 3, initialNumSteps: 9 }]) {
+  // The payload documented on 2026-12-03 adds hookEventName, cwd and lastUserInput to the common fields.
+  const now = { hookEventName: 'SessionStart', cwd: '/workspace/project', lastUserInput: 'hello' };
+  for (const fields of [{}, now, { invocationNum: 0, initialNumSteps: 1 }, { invocationNum: 3, initialNumSteps: 9 }]) {
     assert.equal(projected(runHook({ input: JSON.stringify({ ...common, ...fields }) }).stdout).status, 'found', JSON.stringify(fields));
   }
 });
@@ -289,6 +292,28 @@ test('the hook refuses other files before starting the command line, which would
 test('a child warning is passed on as one static code', () => {
   withStub(say(good) + "process.stderr.write('RENDER_LIMIT\\nnotes: secret\\n');", dir => assert.equal(runHook({ dir }).stderr, 'RENDER_LIMIT\n'));
   withStub(say(good) + "process.stderr.write('notes: secret\\n');", dir => assert.equal(runHook({ dir }).stderr, 'PROFILE_DIAGNOSTIC\n'));
+});
+
+test('bundles the compile skill as Antigravity loads it: skills/<name>/SKILL.md, name equal to its folder', () => {
+  const dir = join(plugin, 'skills/humans-md-compile');
+  assert.deepEqual(readdirSync(join(plugin, 'skills')), ['humans-md-compile']);
+  const text = readFileSync(join(dir, 'SKILL.md'), 'utf8');
+  const front = text.split('---\n')[1];
+  assert.match(front, /^name: humans-md-compile$/m);
+  const description = /description: >-\n([\s\S]*?)\n[a-z]/u.exec(front)[1].replace(/\s+/gu, ' ').trim();
+  assert.ok(description.length >= 1 && description.length <= 1024);
+  // Antigravity truncates a preloaded body past 24,000 bytes, and reads at most 800 lines or 46,080 bytes per file.
+  assert.ok(Buffer.byteLength(text.slice(text.indexOf('---\n', 4) + 4)) < 24_000);
+  for (const file of ['SKILL.md', 'references/fields.md', 'references/interview.md', 'references/vocabulary.md']) {
+    const body = readFileSync(join(dir, file), 'utf8');
+    assert.ok(body.split('\n').length <= 800 && Buffer.byteLength(body) <= 46_080, file);
+  }
+  // The same bytes as the portable skill, and its own copy of the plugin's CLI.
+  for (const file of ['SKILL.md', 'references/fields.md', 'references/interview.md', 'references/vocabulary.md', 'scripts/humans.mjs'])
+    assert.equal(readFileSync(join(dir, file), 'utf8'), readFileSync(join(root, 'skills/humans-md-compile', file), 'utf8'), file);
+  assert.equal(readFileSync(join(dir, 'scripts/humans.mjs'), 'utf8'), readFileSync(join(plugin, 'scripts/humans.mjs'), 'utf8'));
+  // The skill names Antigravity among the clients that give its folder, so the agent never runs a relative path.
+  assert.match(text, /its location in the skill list \(Antigravity,/u);
 });
 
 test('ships the same CLI bundle and hook runtime as the other packages, and nothing for groups', () => {
