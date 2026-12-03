@@ -38,7 +38,7 @@ Or let your agent write it with you: see [Write your profile](#write-your-profil
 | Claude Code (CLI, Desktop, VS Code) | `claude plugin install humans-md --marketplace cmdai-hq/humans-md-plugins` |
 | Codex | `codex plugin marketplace add cmdai-hq/humans-md-plugins && codex plugin add humans-md@humans-md`, then trust the hook in `/hooks` |
 | GitHub Copilot CLI | `copilot plugin marketplace add cmdai-hq/humans-md-plugins && copilot plugin install humans-md@humans-md` |
-| Grok Build (formerly Cursor) | `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`, then `/add-plugin humans-md` in a Grok Build chat |
+| Grok Build (formerly Cursor) | `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`, then `/add-plugin humans-md` in a chat of the editor's agent panel (the Agents Window does not load it) |
 | Google Antigravity | `agy plugin install https://github.com/cmdai-hq/humans-md-plugins/tree/main/plugins/antigravity` (loads your profile and adds `/humans-md-compile`) |
 | OpenCode | `opencode plugin add 'github:cmdai-hq/humans-md-plugins#main::path:plugins/opencode'` |
 | Devin (Desktop and CLI) | `devin plugins install cmdai-hq/humans-md-plugins#plugins/devin --local` |
@@ -85,8 +85,8 @@ Each plugin reads `~/.humans/HUMANS.md` and nothing else. Install one plugin per
 <details>
 <summary><b>Grok Build (formerly Cursor)</b></summary>
 
-- **New name:** Cursor became the Grok Build desktop app on 3 December 2026 ([announcement](https://grok.com/news/cursor-is-now-grok-build)). The plugin format did not change: the same `.cursor-plugin` manifest, `~/.cursor/` folder, `sessionStart` hook and `agent` command, so this plugin installs and loads as it did in Cursor. On 3 December 2026 the `agent` CLI 2026.12.02 loaded it from a local copy (`--plugin-dir`) and quoted the profile.
-- **Install:** with the `agent` command line (the former Cursor CLI), `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`; then, in a Grok Build chat, `/add-plugin humans-md` (a name, not a URL) and install it for you. No `agent` yet: `curl https://cursor.com/install -fsS | bash`, then `agent login`.
+- **New name:** Cursor became the Grok Build desktop app on 30 November 2026 ([announcement](https://grok.com/news/cursor-is-now-grok-build)). The plugin format did not change: the same `.cursor-plugin` manifest, `~/.cursor/` folder, `sessionStart` hook and `agent` command, so this plugin installs and loads as it did in Cursor. On 3 December 2026 the `agent` CLI 2026.12.02 loaded it from a local copy (`--plugin-dir`) and quoted the profile.
+- **Install:** with the `agent` command line (the former Cursor CLI), `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`; then, in a chat of the editor's agent panel, `/add-plugin humans-md` (a name, not a URL) and install it for you. No `agent` yet: `curl https://cursor.com/install -fsS | bash`, then `agent login`.
 - **Right plugin:** its description must say "each agent chat". If it says "Claude", Grok Build picked the Claude Code plugin: remove the marketplace, add it again and reinstall.
 - **Claude Code too:** Grok Build imports Claude Code plugins (Settings → Agents → Third-Party Imports, on by default). Keep one of the two.
 - **Agents Window:** in Cursor 3.25.6 it did not load the profile (missing from the first and the second message; [forum](https://forum.cursor.com/t/agents-window-ignores-sessionstart-additional-context-claude-code-project-hooks-no-longer-load-3-24-9/174143)). The rewritten Grok Build Agents Window does not load it either: on 3 December 2026, Grok Build 3.32.25 with plugin 0.3.2 installed from this marketplace, a new chat had no profile in its context. Plugins in `~/.cursor/plugins/local` do not load there at all. Use the editor's agent panel or the `agent` CLI.
@@ -157,7 +157,7 @@ Each plugin reads `~/.humans/HUMANS.md` and nothing else. Install one plugin per
 
 ## Write your profile
 
-- **In Claude Code:** run `/humans-md:compile`. Describe how you like to work, or answer ten short questions, one at a time. Claude tells you which AI provider reads your words, shows you the file, and saves it only after you say yes. The file is private: only your own agents load it.
+- **In Claude Code:** run `/humans-md:compile`. Describe how you like to work, or answer ten short questions, one at a time. Claude tells you which AI provider reads your words, shows you the file, and saves it only after you say yes. A new profile is private (`visibility: private`); an update keeps the visibility it had. The plugin loads your profile for your own agents only.
 - **In Google Antigravity:** the Antigravity plugin includes the same skill. Ask your agent to write your HUMANS.md, or type `/humans-md-compile`. agy 1.5.13 installs and lists it; it has not been tried in a session yet.
 - **In other agents:** install the compile skill with [skills](https://skills.sh/cmdai-hq/humans-md-plugins), then ask your agent to write your HUMANS.md (or type `/humans-md-compile`):
   ```sh
