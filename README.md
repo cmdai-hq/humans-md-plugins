@@ -38,8 +38,8 @@ Or let your agent write it with you: see [Write your profile](#write-your-profil
 | Claude Code (CLI, Desktop, VS Code) | `claude plugin install humans-md --marketplace cmdai-hq/humans-md-plugins` |
 | Codex | `codex plugin marketplace add cmdai-hq/humans-md-plugins && codex plugin add humans-md@humans-md`, then trust the hook in `/hooks` |
 | GitHub Copilot CLI | `copilot plugin marketplace add cmdai-hq/humans-md-plugins && copilot plugin install humans-md@humans-md` |
-| Cursor | `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`, then `/add-plugin humans-md` in a Cursor chat |
-| Google Antigravity | `agy plugin install https://github.com/cmdai-hq/humans-md-plugins/tree/main/plugins/antigravity` |
+| Grok Build (formerly Cursor) | `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`, then `/add-plugin humans-md` in a Grok Build chat |
+| Google Antigravity | `agy plugin install https://github.com/cmdai-hq/humans-md-plugins/tree/main/plugins/antigravity` (loads your profile and adds `/humans-md-compile`) |
 | OpenCode | `opencode plugin add 'github:cmdai-hq/humans-md-plugins#main::path:plugins/opencode'` |
 | Devin (Desktop and CLI) | `devin plugins install cmdai-hq/humans-md-plugins#plugins/devin --local` |
 | JetBrains Junie | `npx -y @humans-md/cli sync --to junie` |
@@ -83,12 +83,14 @@ Each plugin reads `~/.humans/HUMANS.md` and nothing else. Install one plugin per
 </details>
 
 <details>
-<summary><b>Cursor</b></summary>
+<summary><b>Grok Build (formerly Cursor)</b></summary>
 
-- **Install:** with the Cursor CLI, `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`; then, in a Cursor chat, `/add-plugin humans-md` (a name, not a URL) and install it for you. No Cursor CLI yet: `curl https://cursor.com/install -fsS | bash`, then `agent login`.
-- **Right plugin:** its description must say "each agent chat". If it says "Claude", Cursor picked the Claude Code plugin: remove the marketplace, add it again and reinstall.
-- **Claude Code too:** Cursor imports Claude Code plugins (Settings → Agents → Third-Party Imports, on by default). Keep one of the two.
-- **Agents Window:** it does not load the profile (on 3.25.6, missing from the first and the second message; [Cursor forum](https://forum.cursor.com/t/agents-window-ignores-sessionstart-additional-context-claude-code-project-hooks-no-longer-load-3-24-9/174143)). Use the editor's agent panel or the `agent` CLI.
+- **New name:** Cursor became the Grok Build desktop app on 3 December 2026 ([announcement](https://grok.com/news/cursor-is-now-grok-build)). The plugin format did not change: the same `.cursor-plugin` manifest, `~/.cursor/` folder, `sessionStart` hook and `agent` command, so this plugin installs and loads as it did in Cursor.
+- **Install:** with the `agent` command line (the former Cursor CLI), `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`; then, in a Grok Build chat, `/add-plugin humans-md` (a name, not a URL) and install it for you. No `agent` yet: `curl https://cursor.com/install -fsS | bash`, then `agent login`.
+- **Right plugin:** its description must say "each agent chat". If it says "Claude", Grok Build picked the Claude Code plugin: remove the marketplace, add it again and reinstall.
+- **Claude Code too:** Grok Build imports Claude Code plugins (Settings → Agents → Third-Party Imports, on by default). Keep one of the two.
+- **Agents Window:** in Cursor 3.25.6 it did not load the profile (missing from the first and the second message; [forum](https://forum.cursor.com/t/agents-window-ignores-sessionstart-additional-context-claude-code-project-hooks-no-longer-load-3-24-9/174143)). Grok Build rewrote the Agents Window (open beta, December 2026); it has not been tried yet. Until then, use the editor's agent panel or the `agent` CLI.
+- **Grok Build TUI:** the terminal app is a different program, with its own hooks in `~/.grok/hooks/`. It reads Claude Code plugins, so the Claude Code plugin may load your profile there. Not tried yet.
 - **Update:** a marketplace stays on the commit it was added at, and updating it re-reads that commit ([Cursor forum](https://forum.cursor.com/t/cli-added-git-marketplace-never-reindexes-plugin-marketplace-update-reports-0-plugins-indexed-and-cache-stays-pinned-to-the-first-commit/169587)). Run `agent plugin marketplace remove humans-md`, add it again, then uninstall humans-md in **Customize** and install it again with `/add-plugin humans-md`.
 - **Uninstall:** uninstall humans-md in **Customize**.
 </details>
@@ -155,12 +157,13 @@ Each plugin reads `~/.humans/HUMANS.md` and nothing else. Install one plugin per
 
 ## Write your profile
 
-- **In Claude Code:** run `/humans-md:compile`. Describe how you like to work, or answer about ten short questions, one at a time. Claude tells you which AI provider reads your words, shows you the file, and saves it only after you say yes.
+- **In Claude Code:** run `/humans-md:compile`. Describe how you like to work, or answer ten short questions, one at a time. Claude tells you which AI provider reads your words, shows you the file, and saves it only after you say yes. The file is private: only your own agents load it.
+- **In Google Antigravity:** the Antigravity plugin includes the same skill. Ask your agent to write your HUMANS.md, or type `/humans-md-compile`. agy 1.5.13 installs and lists it; it has not been tried in a session yet.
 - **In other agents:** install the compile skill with [skills](https://skills.sh/cmdai-hq/humans-md-plugins), then ask your agent to write your HUMANS.md (or type `/humans-md-compile`):
   ```sh
   npx skills add cmdai-hq/humans-md-plugins --skill humans-md-compile -g
   ```
-  It installs one skill for your user in the agents it finds (Codex, Cursor, GitHub Copilot, OpenCode, Devin, Junie, Warp and others), works like `/humans-md:compile` and ships its own copy of the command line. It writes the file; the plugin for your client loads it. Not tried yet in Cline and Antigravity.
+  It installs one skill for your user in the agents it finds (Codex, Grok Build, GitHub Copilot, OpenCode, Devin, Junie, Warp and others), works like `/humans-md:compile` and ships its own copy of the command line. It writes the file; the plugin for your client loads it. Not tried yet in Cline.
 - **By hand:** start from the [example](https://github.com/cmdai-hq/HUMANS.md/blob/main/examples/HUMANS.md), as in the [Quick start](#quick-start).
 
 To keep the file elsewhere, for example in a dotfiles repository, make `~/.humans/HUMANS.md` a symbolic link to a file that is also named `HUMANS.md`.
@@ -173,13 +176,13 @@ When your profile is there but your agent did not get it as written (invalid, mi
 HUMANS.md: your profile is not valid, so your agent did not get it. To see what to fix, run: npx -y @humans-md/cli check
 ```
 
-Claude Code, Codex, GitHub Copilot CLI and the Junie extension show it. Cursor, Antigravity, OpenCode and Devin document no way for a hook to show its user a line without changing the session, so there a profile that does not load stays silent. A profile that does not exist is never reported. This follows each client's hook documentation as read on 2026-11-10; it has not been tried in a real session yet.
+Claude Code, Codex, GitHub Copilot CLI and the Junie extension show it. Grok Build (formerly Cursor), Antigravity, OpenCode and Devin document no way for a hook to show its user a line without changing the session, so there a profile that does not load stays silent. A profile that does not exist is never reported. This follows each client's hook documentation as read on 2026-11-10; it has not been tried in a real session yet.
 
 1. Run `npx -y @humans-md/cli check` and fix what it reports: each issue gives the field at fault (`path`) and a code (`message`), [listed here](packages/humans-md/README.md#what-check-reports). A file named `humans.md` opens on macOS but is not loaded: `check` reports `FILENAME_MISMATCH`.
 2. Check that `node --version` prints 22.18 or later where your client starts. Desktop apps opened from the Dock may not see a `node` installed with nvm or Homebrew: start the app from a terminal once, or install Node from [nodejs.org](https://nodejs.org).
-3. Codex: check that the hook is trusted in `/hooks`. Cursor: open the Output panel, choose **Hooks** and look for `sessionStart`.
+3. Codex: check that the hook is trusted in `/hooks`. Grok Build: open the Output panel, choose **Hooks** and look for `sessionStart`.
 4. On a work machine, your administrator may block plugins or hooks.
-5. Your profile shows up twice: two plugins load it (for example Cursor importing the Claude Code plugin). Remove one.
+5. Your profile shows up twice: two plugins load it (for example Grok Build importing the Claude Code plugin). Remove one.
 
 Restart your client after an install or an update. To update the command line: `npm install -g @humans-md/cli@latest`.
 
@@ -201,8 +204,8 @@ Format version: 0.3 draft (`0.3-draft.2026-12-01.1`). macOS only. "Tested" means
 |---|---|---|
 | Claude Code CLI, Desktop, VS Code | 2.1.301, 2.42304, 2.1.300 | Tested (VS Code 2.1.89 did not load it) |
 | Codex CLI | 0.163.0 | Tested from GitHub, after trusting the hook again in `/hooks` |
-| Cursor CLI, editor agent panel | 2026.10.16, 3.25.6 | Tested, CLI also local copy |
-| Cursor Agents Window | 3.25.6 | Does not load it (Cursor bug) |
+| Cursor CLI, editor agent panel (now Grok Build) | 2026.10.16, 3.25.6 | Tested, CLI also local copy |
+| Cursor Agents Window (now Grok Build) | 3.25.6 | Does not load it (Cursor bug); the rewritten Grok Build Agents Window is not tried yet |
 | Google Antigravity CLI | 1.4.0 | Tested from GitHub |
 | OpenCode 2 | 2.0.32 | Tested from GitHub, also through the background service |
 | Devin CLI | 3000.11.92 | Tested from GitHub |

@@ -1,8 +1,8 @@
 # @humans-md/cli
 
-Check your [HUMANS.md](https://humansmd.dev), and print it in the format Codex, Cursor or Copilot CLI expect from a session-start hook. Reads your own profile only.
+Check your [HUMANS.md](https://humansmd.dev), and print it in the format Codex, Grok Build (formerly Cursor) or Copilot CLI expect from a session-start hook. Reads your own profile only.
 
-On Claude Code, Codex, Cursor or GitHub Copilot CLI, the [plugins](https://github.com/cmdai-hq/humans-md-plugins) set up the hook for you. Use this command line to check your file, to add the hook by hand elsewhere, or to [copy your profile](#sync-a-copy-for-clients-without-a-hook) for clients without a hook.
+On Claude Code, Codex, Grok Build (formerly Cursor) or GitHub Copilot CLI, the [plugins](https://github.com/cmdai-hq/humans-md-plugins) set up the hook for you. Use this command line to check your file, to add the hook by hand elsewhere, or to [copy your profile](#sync-a-copy-for-clients-without-a-hook) for clients without a hook.
 
 ```sh
 npm install -g @humans-md/cli   # Node 22.18 or later
@@ -83,7 +83,7 @@ Test by hand first: `humans-md hook cursor` should print `"status":"found"`. `{"
 
 Without an `additionalContextLimit`, Codex limits hook output to about 2,500 tokens, so `hook codex` caps its context at 2,500 bytes. A full profile plus the plain sentences can exceed that and would load as nothing, so this snippet uses `--no-guidance`: Codex gets your fields without the sentences.
 
-**Cursor**: the plugin needs no global install. See [Cursor](https://github.com/cmdai-hq/humans-md-plugins#cursor). Without it, add this to `~/.cursor/hooks.json`.
+**Grok Build (formerly Cursor)**: the plugin needs no global install. See [Grok Build](https://github.com/cmdai-hq/humans-md-plugins#clients). Without it, add this to `~/.cursor/hooks.json` (the folder kept its name).
 
 ```json
 {
