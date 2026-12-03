@@ -85,7 +85,7 @@ Each plugin reads `~/.humans/HUMANS.md` and nothing else. Install one plugin per
 <details>
 <summary><b>Grok Build (formerly Cursor)</b></summary>
 
-- **New name:** Cursor became the Grok Build desktop app on 3 December 2026 ([announcement](https://grok.com/news/cursor-is-now-grok-build)). The plugin format did not change: the same `.cursor-plugin` manifest, `~/.cursor/` folder, `sessionStart` hook and `agent` command, so this plugin installs and loads as it did in Cursor.
+- **New name:** Cursor became the Grok Build desktop app on 3 December 2026 ([announcement](https://grok.com/news/cursor-is-now-grok-build)). The plugin format did not change: the same `.cursor-plugin` manifest, `~/.cursor/` folder, `sessionStart` hook and `agent` command, so this plugin installs and loads as it did in Cursor. On 3 December 2026 the `agent` CLI 2026.12.02 loaded it from a local copy (`--plugin-dir`) and quoted the profile.
 - **Install:** with the `agent` command line (the former Cursor CLI), `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`; then, in a Grok Build chat, `/add-plugin humans-md` (a name, not a URL) and install it for you. No `agent` yet: `curl https://cursor.com/install -fsS | bash`, then `agent login`.
 - **Right plugin:** its description must say "each agent chat". If it says "Claude", Grok Build picked the Claude Code plugin: remove the marketplace, add it again and reinstall.
 - **Claude Code too:** Grok Build imports Claude Code plugins (Settings → Agents → Third-Party Imports, on by default). Keep one of the two.
@@ -206,6 +206,7 @@ Format version: 0.3 draft (`0.3-draft.2026-12-01.1`). macOS only. "Tested" means
 | Codex CLI | 0.163.0 | Tested from GitHub, after trusting the hook again in `/hooks` |
 | Cursor CLI, editor agent panel (now Grok Build) | 2026.10.16, 3.25.6 | Tested, CLI also local copy |
 | Cursor Agents Window (now Grok Build) | 3.25.6 | Does not load it (Cursor bug); the rewritten Grok Build Agents Window is not tried yet |
+| Grok Build `agent` CLI | 2026.12.02 | Loads it (3 December 2026, `agent -p --plugin-dir plugins/cursor`: a local copy of 0.3.2, not the marketplace install) |
 | Google Antigravity CLI | 1.4.0 | Tested from GitHub |
 | OpenCode 2 | 2.0.32 | Tested from GitHub, also through the background service |
 | Devin CLI | 3000.11.92 | Tested from GitHub |
