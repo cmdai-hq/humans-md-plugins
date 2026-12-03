@@ -15,7 +15,7 @@ Every field is optional unless marked required. Values are closed: use exactly o
 | `identities` | `email`, `slack` (`[TE]…/[UW]…`), `github`, `gitlab`, `entra`, `google` |
 | `languages` | ≤ 10 ISO 639-1 codes in reading/output preference order, e.g. `[fr, en]`; levels and quotation/identifier exceptions belong in notes, not extra language codes |
 | `updated` | required, `"YYYY-MM-DD"` (quoted) |
-| `visibility` | `org` (omission means org), `anyone_with_file`, `private`; propose explicit private only for new profiles; preserve existing omission or explicit value on updates unless a scope change is approved |
+| `visibility` | `org` (omission means org), `anyone_with_file`, `private`; a new profile gets explicit `private` without a question (the interview never asks who may read the file); preserve existing omission or explicit value on updates unless a scope change is approved |
 
 Who can read, to state plainly in every preview: `private`, only the owner's own agents; `org`, authenticated members of the owner's organization; `anyone_with_file`, anyone who has the file, because no consumer checks who reads: in a public repository, that is anyone on the Internet. `public` is not a 0.3 value (a 0.3 file with it is invalid and read as absent); updating a `"0.2"` profile turns its `public` into `anyone_with_file`, the same scope under its new name, shown in the preview but not a scope change.
 
