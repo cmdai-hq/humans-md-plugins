@@ -89,9 +89,9 @@ Each plugin reads `~/.humans/HUMANS.md` and nothing else. Install one plugin per
 - **Install:** with the `agent` command line (the former Cursor CLI), `agent plugin marketplace add https://github.com/cmdai-hq/humans-md-plugins`; then, in a Grok Build chat, `/add-plugin humans-md` (a name, not a URL) and install it for you. No `agent` yet: `curl https://cursor.com/install -fsS | bash`, then `agent login`.
 - **Right plugin:** its description must say "each agent chat". If it says "Claude", Grok Build picked the Claude Code plugin: remove the marketplace, add it again and reinstall.
 - **Claude Code too:** Grok Build imports Claude Code plugins (Settings → Agents → Third-Party Imports, on by default). Keep one of the two.
-- **Agents Window:** in Cursor 3.25.6 it did not load the profile (missing from the first and the second message; [forum](https://forum.cursor.com/t/agents-window-ignores-sessionstart-additional-context-claude-code-project-hooks-no-longer-load-3-24-9/174143)). Grok Build rewrote the Agents Window (open beta, December 2026); it has not been tried yet. Until then, use the editor's agent panel or the `agent` CLI.
+- **Agents Window:** in Cursor 3.25.6 it did not load the profile (missing from the first and the second message; [forum](https://forum.cursor.com/t/agents-window-ignores-sessionstart-additional-context-claude-code-project-hooks-no-longer-load-3-24-9/174143)). The rewritten Grok Build Agents Window does not load it either: on 3 December 2026, Grok Build 3.32.25 with plugin 0.3.2 installed from this marketplace, a new chat had no profile in its context. Plugins in `~/.cursor/plugins/local` do not load there at all. Use the editor's agent panel or the `agent` CLI.
 - **Grok Build TUI:** the terminal app is a different program, with its own hooks in `~/.grok/hooks/`. It reads Claude Code plugins, so the Claude Code plugin may load your profile there. Not tried yet.
-- **Update:** a marketplace stays on the commit it was added at, and updating it re-reads that commit ([Cursor forum](https://forum.cursor.com/t/cli-added-git-marketplace-never-reindexes-plugin-marketplace-update-reports-0-plugins-indexed-and-cache-stays-pinned-to-the-first-commit/169587)). Run `agent plugin marketplace remove humans-md`, add it again, then uninstall humans-md in **Customize** and install it again with `/add-plugin humans-md`.
+- **Update:** a marketplace stays on the commit it was added at (still so in Grok Build 3.32.25: an October install showed 0.2.1), and updating it re-reads that commit ([Cursor forum](https://forum.cursor.com/t/cli-added-git-marketplace-never-reindexes-plugin-marketplace-update-reports-0-plugins-indexed-and-cache-stays-pinned-to-the-first-commit/169587)). Run `agent plugin marketplace remove humans-md`, add it again, then uninstall humans-md in **Customize** and install it again with `/add-plugin humans-md`.
 - **Uninstall:** uninstall humans-md in **Customize**.
 </details>
 
@@ -205,7 +205,8 @@ Format version: 0.3 draft (`0.3-draft.2026-12-01.1`). macOS only. "Tested" means
 | Claude Code CLI, Desktop, VS Code | 2.1.301, 2.42304, 2.1.300 | Tested (VS Code 2.1.89 did not load it) |
 | Codex CLI | 0.163.0 | Tested from GitHub, after trusting the hook again in `/hooks` |
 | Cursor CLI, editor agent panel (now Grok Build) | 2026.10.16, 3.25.6 | Tested, CLI also local copy |
-| Cursor Agents Window (now Grok Build) | 3.25.6 | Does not load it (Cursor bug); the rewritten Grok Build Agents Window is not tried yet |
+| Cursor Agents Window (now Grok Build) | 3.25.6 | Does not load it (Cursor bug) |
+| Grok Build Agents Window | 3.32.25 | Does not load it (3 December 2026, plugin 0.3.2 from the marketplace) |
 | Grok Build `agent` CLI | 2026.12.02 | Loads it (3 December 2026, `agent -p --plugin-dir plugins/cursor`: a local copy of 0.3.2, not the marketplace install) |
 | Google Antigravity CLI | 1.4.0 | Tested from GitHub |
 | OpenCode 2 | 2.0.32 | Tested from GitHub, also through the background service |
