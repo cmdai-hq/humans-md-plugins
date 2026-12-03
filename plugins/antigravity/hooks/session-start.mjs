@@ -19,8 +19,9 @@ const absent = () => process.stdout.write(ABSENT);
 const [event, ...args] = process.argv.slice(2);
 if (event !== 'session-start') { report('UNSUPPORTED_ARGUMENT'); process.exit(2); }
 const file = selectedFile(args, '~/.humans/HUMANS.md');
-// Antigravity's camelCase payload names no event today; a payload naming another event, or using
-// the snake_case `hook_event_name` of other clients, is not this hook's.
+// Antigravity's camelCase payload names its event in `hookEventName` (documented 2026-12-03; agy
+// 1.4.0 sent none); a payload naming another event, or using the snake_case `hook_event_name` of
+// other clients, is not this hook's.
 const input = await readEvent(e => e.hook_event_name === undefined && (e.hookEventName ?? 'SessionStart') === 'SessionStart' &&
   typeof e.conversationId === 'string');
 if (input) {

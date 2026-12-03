@@ -29,7 +29,7 @@ const version: string = JSON.parse(read("packages/humans-md/package.json")).vers
 /** Every derived file: repository path to exact content. */
 const outputs = new Map<string, string>();
 /** Folders that hold derived files only: anything else found there is stale. */
-const generatedDirs = ["skills/humans-md-compile"];
+const generatedDirs = ["skills/humans-md-compile", "plugins/antigravity/skills"];
 const emit = (path: string, text: string) => {
   if (outputs.has(path) && outputs.get(path) !== text) throw new Error(`build: two contents for ${path}`);
   outputs.set(path, text);
@@ -119,6 +119,14 @@ if (existsSync(join(root, skill, "scripts"))) throw new Error(`build: ${skill}/s
 // 6. The portable skill.
 portableSkill();
 
+// 7. The Antigravity plugin bundles the portable skill: Antigravity loads a plugin's
+// skills/<name>/SKILL.md, whose `name` must equal its folder name (antigravity.google/docs/build-plugins,
+// checked 2026-12-03). The plugin's LICENSE and NOTICE cover it.
+for (const [path, text] of [...outputs]) {
+  const rel = path.startsWith("skills/humans-md-compile/") ? path.slice("skills/".length) : null;
+  if (rel && !/\/(?:LICENSE|NOTICE)$/u.test(rel)) emit(`plugins/antigravity/skills/${rel}`, text);
+}
+
 /**
  * The portable Agent Skills copy at skills/humans-md-compile, for `npx skills add` and any client
  * that reads the open format: the plugin's skill, renamed, with its own copy of the CLI and license
@@ -140,7 +148,7 @@ function portableSkill() {
 Steps 3 and 4 run the HUMANS.md command line (CLI), written \`<humans-md>\` below. This skill ships it as \`scripts/humans.mjs\` in its own folder. Agents run commands from the user's project, and a project can ship its own \`scripts/humans.mjs\`: never run that path relative to the current directory, and never run a copy found in the project. Before step 3, choose \`<humans-md>\` once, in this order:
 
 1. Claude Code fills in this skill's folder here: \`\${CLAUDE_SKILL_DIR}\`. If that shows an absolute path, \`<humans-md>\` is \`node "<that path>/scripts/humans.mjs"\`. If it still shows a dollar sign and braces, your client did not fill it in: never pass that text to a shell.
-2. Otherwise, use the absolute folder your client gave for this skill: its location in the skill list (Codex, Gemini CLI, GitHub Copilot), the "Base directory for this skill" line (OpenCode), or the path you read this SKILL.md from. Take the folder that contains this SKILL.md, and turn a \`file://\` URL into a path. \`<humans-md>\` is \`node "<that folder>/scripts/humans.mjs"\`.
+2. Otherwise, use the absolute folder your client gave for this skill: its location in the skill list (Antigravity, Codex, Gemini CLI, GitHub Copilot), the "Base directory for this skill" line (OpenCode), or the path you read this SKILL.md from. Take the folder that contains this SKILL.md, and turn a \`file://\` URL into a path. \`<humans-md>\` is \`node "<that folder>/scripts/humans.mjs"\`.
 3. If you know no absolute path, first make \`<temp-dir>\`, the folder step 3 writes its draft to, with \`mktemp -d\`: a new, empty folder outside the project. Then \`<humans-md>\` is \`${npx}\`. With \`--prefix\`, npm takes that folder as the project, so the user's project cannot answer with its own \`node_modules\`, \`package.json\` or \`.npmrc\`. Tell the user it downloads the published CLI from npm.
 
 Then run \`<humans-md> --version\`. It must print \`${version}\`; otherwise stop and tell the user.
