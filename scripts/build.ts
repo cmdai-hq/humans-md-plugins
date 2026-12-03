@@ -29,7 +29,7 @@ const version: string = JSON.parse(read("packages/humans-md/package.json")).vers
 /** Every derived file: repository path to exact content. */
 const outputs = new Map<string, string>();
 /** Folders that hold derived files only: anything else found there is stale. */
-const generatedDirs = ["skills/humans-md-compile", "plugins/antigravity/skills"];
+const generatedDirs = ["skills/humans-md-compile", "plugins/antigravity/skills/humans-md-compile"];
 const emit = (path: string, text: string) => {
   if (outputs.has(path) && outputs.get(path) !== text) throw new Error(`build: two contents for ${path}`);
   outputs.set(path, text);
