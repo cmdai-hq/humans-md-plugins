@@ -226,7 +226,11 @@ test('a `node` in the session directory is never run, even with an empty PATH en
 test('render.mjs gets a small environment: no NODE_OPTIONS, no unrelated secrets', async () => withCopy('humans.mjs', counting, async dir => inTemp(async h => {
   await addedV2({ HOME: h, NODE_OPTIONS: '--no-warnings', OPENAI_API_KEY: 'sk-test', HUMANS_GUIDANCE: 'off' }, { dir });
   const [keys] = renders(h);
-  const seen = JSON.parse(keys).filter(k => !k.startsWith('__CF') && k !== 'LC_CTYPE');
+  // The `node` found on PATH may be a version manager's shim (mise adds __MISE_*): names it adds
+  // to a bare environment come from the launcher, not from the plugin.
+  const launcher = JSON.parse(spawnSync('node', ['-e', 'process.stdout.write(JSON.stringify(Object.keys(process.env)))'],
+    { encoding: 'utf8', env: { PATH: process.env.PATH } }).stdout).filter(k => k !== 'PATH');
+  const seen = JSON.parse(keys).filter(k => !k.startsWith('__CF') && k !== 'LC_CTYPE' && !launcher.includes(k));
   assert.deepEqual(seen, ['HOME', 'HUMANS_GUIDANCE', 'PATH']);
 })));
 
