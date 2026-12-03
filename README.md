@@ -209,6 +209,7 @@ Format version: 0.3 draft (`0.3-draft.2026-12-01.1`). macOS only. "Tested" means
 | Grok Build Agents Window | 3.32.25 | Does not load it (3 December 2026, plugin 0.3.2 from the marketplace) |
 | Grok Build `agent` CLI | 2026.12.02 | Loads it (3 December 2026, `agent -p --plugin-dir plugins/cursor`: a local copy of 0.3.2, not the marketplace install) |
 | Google Antigravity CLI | 1.4.0 | Tested from GitHub |
+| Google Antigravity CLI | 1.5.13 | Loads it (3 December 2026, `agy -p`, plugin 0.3.2 installed from GitHub with the command in this README) |
 | OpenCode 2 | 2.0.32 | Tested from GitHub, also through the background service |
 | Devin CLI | 3000.11.92 | Tested from GitHub |
 | Junie CLI, copy with `npx -y @humans-md/cli sync --to junie` | 26.10.12 | Tested with `@humans-md/cli` 0.3.0 from npm |
