@@ -8,7 +8,7 @@ Loads your own `~/.humans/HUMANS.md` at the start of each Claude Code session, s
 claude plugin install humans-md --marketplace cmdai-hq/humans-md-plugins
 ```
 
-In a session: `/plugin install humans-md --marketplace cmdai-hq/humans-md-plugins`, then choose to install it for you. The [main README](https://github.com/cmdai-hq/humans-md-plugins#install) covers older Claude Code versions, updates and uninstalling.
+In a session: `/plugin install humans-md --marketplace cmdai-hq/humans-md-plugins`, then choose to install it for you. The [main README](https://github.com/cmdai-hq/humans-md-plugins#clients) covers older Claude Code versions, updates and uninstalling.
 
 ## Write your profile
 
