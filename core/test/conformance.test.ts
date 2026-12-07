@@ -22,7 +22,7 @@ ajv.addSchema(json(root,'schema/humans.schema.json'));
 const groupSchema = ajv.compile(json(root,'schema/humans-group.schema.json'));
 const projectionSchema = ajv.compile(json(root,'schema/humans-projection.schema.json'));
 it('same shared parser outcomes with reference and standalone validators', () => { expect(assertParsers(root,parseProfile,reference)).toBeGreaterThan(200); });
-it('all group vectors, schema and reference differential', () => { expect(assertGroups(root,mergeAudience,(p: string) => parseProfile(readFileSync(p)).profile ?? null,groupSchema,merge)).toBe(46); });
+it('all group vectors, schema and reference differential', () => { expect(assertGroups(root,mergeAudience,(p: string) => parseProfile(readFileSync(p)).profile ?? null,groupSchema,merge)).toBe(48); });
 describe('merge selector presence matches the normative API', () => {
   const untouchedProfiles = new Proxy<Array<Profile | null>>([], {
     /** Fail on any profile access, proving selector rejection happens before the merge reads its input. */
@@ -108,7 +108,8 @@ it('CLI checks every byte vector at its actual file entrance', () => {
     const run = (...args: string[]) => spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
     expect(run('validate',path).status).toBe(1);
     const draft = run('validate',path,'--draft'); expect(draft.status).toBe(0);
-    expect(JSON.parse(draft.stdout).issues.map((i: any) => i.message)).toEqual(['NOTE_WITHHELD_AGENT_DIRECTED','DRAFT_FILENAME_UNCHECKED']);
+    // No word list (SPEC § 6.2): a note worded as an order is valid and raises no warning.
+    expect(JSON.parse(draft.stdout).issues.map((i: any) => i.message)).toEqual(['DRAFT_FILENAME_UNCHECKED']);
     expect(run('serve',path,'--draft').status).toBe(2);
     for (const flag of ['--state','--state=incident','--activeStates','--activeStates=']) {
       const r = run('serve',path,'--owner',flag); expect(r.status).toBe(2); expect(r.stderr).toBe('UNSUPPORTED_ARGUMENT\n'); expect(r.stdout).toBe('');

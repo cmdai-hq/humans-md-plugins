@@ -15,7 +15,7 @@ Every field is optional unless marked required. Values are closed: use exactly o
 | `identities` | `email`, `slack` (`[TE]…/[UW]…`), `github`, `gitlab`, `entra`, `google` |
 | `languages` | ≤ 10 ISO 639-1 codes in reading/output preference order, e.g. `[fr, en]`; levels and quotation/identifier exceptions belong in notes, not extra language codes |
 | `updated` | required, `"YYYY-MM-DD"` (quoted) |
-| `visibility` | `org` (omission means org), `anyone_with_file`, `private`; propose explicit private only for new profiles; preserve existing omission or explicit value on updates unless a scope change is approved |
+| `visibility` | `org` (omission means org), `anyone_with_file`, `private`; a new profile gets explicit `private` without a question (the interview never asks who may read the file); preserve existing omission or explicit value on updates unless a scope change is approved |
 
 Who can read, to state plainly in every preview: `private`, only the owner's own agents; `org`, authenticated members of the owner's organization; `anyone_with_file`, anyone who has the file, because no consumer checks who reads: in a public repository, that is anyone on the Internet. `public` is not a 0.3 value (a 0.3 file with it is invalid and read as absent); updating a `"0.2"` profile turns its `public` into `anyone_with_file`, the same scope under its new name, shown in the preview but not a scope change.
 
@@ -38,8 +38,11 @@ An identified existing baseline, including a partial or empty mapping, stays an 
 | `evidence` | `numbers_and_sources`, `key_numbers`, `light` | "factual", "show me the numbers" |
 | `uncertainty` | `flag_explicitly`, `inline` | "say what is verified and what is guessed" |
 | `close_with` | `next_action`, `one_question`, `nothing` | "end with one small next step for me" → `next_action`; "end with your one question" → `one_question`; "no closing offer, just stop" → `nothing` |
+| `sentences` | `simple`, `natural` | "short sentences, one idea in each", "plain sentences, keep all the content" → `simple`; "write normally" → `natural` |
 
 `close_with` never invents a step or a question: with nothing to put there, the message ends with its content. A closing question counts toward `asks_per_message`; a closing action follows `out_of_scope_steps`. "No recap at the end" is `avoid: [recap]`, not `close_with`.
+
+`sentences: simple` changes the wording, never the content, and sets no length: "keep it short" is `length` or `max_words`, and "no jargon" is `jargon`.
 
 ## `deciding`: what I decide
 
@@ -109,7 +112,7 @@ Stored inactive variants: `incident`, `low_bandwidth`, `focus`, `mobile`. Each h
 
 One line, 1–280 Unicode scalar values: owner-approved presentation needs or voluntary personal information. Preserve an exact requested statement such as "I have ADHD.". No health blacklist and no inferred diagnosis. Mobile layout, language level, technical quotation needs and qualifications can fit here when closed fields cannot express them. Multiple needs must fit together without silently losing any.
 
-Links, email addresses, markup characters (`` ` * _ # < > [ ] { } | ~ \ ``), and prohibited Unicode categories invalidate plain text. The baseline agent-directed phrase heuristic can withhold a valid note; it is not complete injection detection. Show the exact original, warning and any proposed replacement in the normal preview. Syntax/length conflicts require an explicit edit or choice, not silent sanitization.
+Links, email addresses, markup characters (`` ` * _ # < > [ ] { } | ~ \ ``), and prohibited Unicode categories invalidate plain text. A valid note is served exactly as written to its owner's own agents, whatever its wording, and to no other person's agent, whatever the visibility (SPEC § 6.2); a person who has the file reads it there. A need that other people's agents should respect therefore belongs in a closed field. Show the exact original and any proposed replacement in the normal preview. Syntax/length conflicts require an explicit edit or choice, not silent sanitization.
 
 ## File header
 

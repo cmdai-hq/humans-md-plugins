@@ -63,6 +63,10 @@
         "one_question": "End with the single most useful open question, if there is one; it counts toward deciding.asks_per_message.",
         "nothing": "End when the content ends, with no closing offer, question or next step."
       },
+      "reading.sentences": {
+        "simple": "Write short sentences, one idea each and about twenty words at most, in the active voice, with literal wording and the same word for the same thing; simplify the wording, never the content.",
+        "natural": "Write sentences of natural length and rhythm."
+      },
       "deciding.reversible": {
         "decide_and_report": "For a reversible choice you are already allowed to make, decide and report it; this grants no permission.",
         "ask": "Ask before settling a reversible choice within the task."
@@ -137,5 +141,14 @@
         "idioms": "Use literal words rather than idioms or stock phrases."
       }
     }
+  },
+  "non_owner": {
+    "description": "Rendering for a projection served to anyone other than its owner (SPEC §§ 6.3 and 6.4): the fields under omitted get no sentence, whatever their value. Every other sentence is unchanged.",
+    "omitted": [
+      "deciding.reversible",
+      "deciding.batch_questions",
+      "interrupting.interrupt_for",
+      "interrupting.progress_updates"
+    ]
   }
 }

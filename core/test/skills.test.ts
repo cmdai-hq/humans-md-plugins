@@ -55,7 +55,6 @@ describe("skills match the schema", () => {
 describe("compile interview", () => {
   const compile = readFileSync(join(skill, "SKILL.md"), "utf8");
   const interview = readFileSync(join(skill, "references/interview.md"), "utf8");
-  const schema = JSON.parse(readFileSync(join(root, "spec/schema/humans.schema.json"), "utf8"));
   const questions = interview.split("## Questions")[1].split("\nDone when:")[0];
   const items = questions.split("\n").filter((l) => /^\d+\. /u.test(l));
 
@@ -86,13 +85,12 @@ describe("compile interview", () => {
         if (/^(?:notes|name|id)$/u.test(token)) { current = undefined; continue; }
         const full = /^(reading|deciding|interrupting)\.(\w+): (\w+)$/u.exec(token);
         if (full) { current = tables[full[1]][full[2]]; expect(current, token).toBeDefined(); expect(current).toContain(full[3]); checked++; continue; }
-        const vis = /^visibility: (\w+)$/u.exec(token);
-        if (vis) { current = schema.properties.visibility.enum; expect(current).toContain(vis[1]); checked++; continue; }
         if (item.includes("Pick any.") && item.includes("`reading.visual`") && token !== "reading.visual") { expect(VISUAL).toContain(token); checked++; continue; }
         if (current && /^[a-z_]+$/u.test(token)) { expect(current, `${token} in ${item.slice(0, 40)}`).toContain(token); checked++; }
       }
     }
-    expect(checked).toBeGreaterThanOrEqual(20);
+    // Questions 1 to 7 hold 17 choices; the interview has no visibility question.
+    expect(checked).toBeGreaterThanOrEqual(17);
   });
   it("asks about preferences only, never health, diagnosis or psychology", () => {
     expect(questions).not.toMatch(/health|diagnos|disab|personality|psycholog|feel|stress|anxi|trigger|well-?being|mood|emotion/iu);
@@ -105,9 +103,9 @@ describe("compile interview", () => {
     expect(questions).toMatch(/"Plain text only" goes alone/u);
   });
   it("splits the last question: name, then job and topics mapped as interpretations, then an optional note", () => {
-    expect(questions).toMatch(/9\. \*\*What name should agents use for you\?\*\*/u);
+    expect(questions).toMatch(/8\. \*\*What name should agents use for you\?\*\*/u);
     expect(questions).toMatch(/`context\.role`[\s\S]*`context\.knows_well`[\s\S]*interpretation shown in the preview/u);
-    expect(questions).toMatch(/11\. \*\*Anything else agents should know/u);
+    expect(questions).toMatch(/10\. \*\*Anything else agents should know/u);
   });
   it("reconciles free answers with choices, shows the whole file, and never edits settings by hand", () => {
     expect(interview).toMatch(/## Before the preview[\s\S]*Never change a choice without asking\./u);
@@ -119,9 +117,13 @@ describe("compile interview", () => {
     expect(interview).toMatch(/Map it like any source statement \(step 2\) first/u);
     expect(interview).toMatch(/propose the person's own words as part of the note/u);
   });
-  it("a skipped visibility question still proposes private, never the absent default (org)", () => {
-    expect(questions).toMatch(/Skip → `private`/u);
-    expect(interview).toMatch(/except question 8: skipping it proposes `visibility: private`/u);
+  it("never asks who may read the file: a new profile is private, never the absent default (org)", () => {
+    // Visibility only matters where a service serves the file to other people; this plugin loads
+    // it for its owner's agents alone, so the interview has no sharing question.
+    expect(questions).not.toMatch(/visibility|who may read|anyone_with_file|`org`/iu);
+    expect(interview).toContain("Never ask who may read the file. The draft always carries `visibility: private`");
+    expect(compile).toMatch(/Only for a new profile write explicit `visibility: private`, without asking who may read the file/u);
+    expect(compile).toContain("Never offer `org` or `anyone_with_file` as a choice.");
   });
   it("uses no \"it's not X, it's Y\" construction", () => {
     for (const text of [compile, interview]) expect(text).not.toMatch(/\b(?:it'?s|is|isn'?t) not\b[^.;\n]*[,;—] *(?:it'?s|but)\b/iu);

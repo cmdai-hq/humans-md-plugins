@@ -30,6 +30,7 @@ const RULES = {
     evidence: { kind: "majority", tie: "key_numbers" },
     uncertainty: { kind: "any", value: "flag_explicitly" },
     close_with: { kind: "majority", tie: "nothing" },
+    sentences: { kind: "any", value: "simple" },
   },
   deciding: {
     reversible: { kind: "any", value: "ask" },

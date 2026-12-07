@@ -8,6 +8,8 @@ Loads your own `~/.humans/HUMANS.md` once, when an Antigravity conversation star
 - A missing, invalid or too large file loads as `{"status":"none"}`.
 - To leave out the plain sentences, start Antigravity with `HUMANS_GUIDANCE=off` in its environment.
 
+The plugin also includes the compile skill, `skills/humans-md-compile`. Ask your agent to write your HUMANS.md, or type `/humans-md-compile`: it asks ten short questions or reads your own words, shows the file, and saves it only after you say yes. A new profile is private (`visibility: private`); an update keeps the visibility it had. The plugin loads your profile for your own agents only. The skill runs its own copy of the command line, `skills/humans-md-compile/scripts/humans.mjs`, by its absolute path.
+
 The plugin has one hook, `humans-md`, in `hooks.json`. On `SessionStart` it runs `hooks/session-start.mjs`. That script starts the bundled command line, `scripts/humans.mjs hook copilot`, checks the context it prints, and passes it on as one Antigravity system step. It makes no network request and writes no file.
 
 Apache-2.0, with third-party notices in NOTICE.

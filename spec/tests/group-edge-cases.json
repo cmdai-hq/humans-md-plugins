@@ -879,6 +879,70 @@
       }
     },
     {
+      "id": "simple-sentences-if-anyone",
+      "today": "2026-10-13",
+      "members": [
+        {
+          "humans": "0.3",
+          "id": "sample",
+          "name": "Example",
+          "updated": "2026-10-13",
+          "reading": {
+            "sentences": "natural"
+          }
+        },
+        {
+          "humans": "0.3",
+          "id": "sample",
+          "name": "Example",
+          "updated": "2026-10-13",
+          "reading": {
+            "sentences": "natural"
+          }
+        },
+        {
+          "humans": "0.3",
+          "id": "sample",
+          "name": "Example",
+          "updated": "2026-10-13",
+          "reading": {
+            "sentences": "simple"
+          }
+        },
+        {
+          "humans": "0.3",
+          "id": "sample",
+          "name": "Example",
+          "updated": "2026-10-13"
+        }
+      ],
+      "expect": {
+        "humans_group": "0.3",
+        "coverage": {
+          "with_profile": 4,
+          "total": 4
+        },
+        "reading": {
+          "sentences": "simple"
+        },
+        "conflicts": [
+          {
+            "field": "reading.sentences",
+            "values": [
+              {
+                "value": "natural",
+                "count": 2
+              },
+              {
+                "value": "simple",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "quiet-hours-never-grouped",
       "today": "2026-10-13",
       "members": [
