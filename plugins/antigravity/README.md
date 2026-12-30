@@ -1,6 +1,6 @@
 # HUMANS.md for Google Antigravity
 
-Loads your own `~/.humans/HUMANS.md` once, when an Antigravity conversation starts. The agent receives your fields, labelled as data rather than commands, then one plain sentence per preference. See the [main README](https://github.com/cmdai-hq/humans-md-plugins#install) for installation.
+Loads your own `~/.humans/HUMANS.md` once, when an Antigravity conversation starts. The agent receives your fields, labelled as data rather than commands, then one plain sentence per preference. See the [main README](https://github.com/cmdai-hq/humans-md-plugins#clients) for installation.
 
 - Needs Antigravity 1.4.0 or later (earlier releases never send `SessionStart`), Node 22.18 or later on the `PATH` Antigravity starts with, and macOS or Linux.
 - Install it globally (`agy plugin install`, or a copy in `~/.gemini/config/plugins/`). The hook runs only from Antigravity's plugin folders, `~/.gemini/config/plugins/` and `~/.gemini/antigravity-cli/plugins/`. It does nothing anywhere else: in a project's `.agents/plugins/` folder, or in a repository under `~/.gemini/` such as `~/.gemini/antigravity/scratch/`.

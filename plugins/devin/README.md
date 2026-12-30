@@ -1,6 +1,6 @@
 # HUMANS.md for Devin
 
-Loads your own `~/.humans/HUMANS.md` at the start of each Devin Local session, in Devin Desktop (formerly Windsurf) and the Devin CLI. The agent receives your fields, labelled as data rather than commands, then one plain sentence per preference. See the [main README](https://github.com/cmdai-hq/humans-md-plugins#install) for installation.
+Loads your own `~/.humans/HUMANS.md` at the start of each Devin Local session, in Devin Desktop (formerly Windsurf) and the Devin CLI. The agent receives your fields, labelled as data rather than commands, then one plain sentence per preference. See the [main README](https://github.com/cmdai-hq/humans-md-plugins#clients) for installation.
 
 - Needs Node 22.18 or later on the `PATH` Devin starts with.
 - Reads `~/.humans/HUMANS.md` and nothing else. To keep the file elsewhere, make `~/.humans/HUMANS.md` a symbolic link to a file also named `HUMANS.md`.

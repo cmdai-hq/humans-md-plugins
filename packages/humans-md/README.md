@@ -65,7 +65,7 @@ Add one hook to your existing configuration. These snippets follow each client's
 
 Test by hand first: `humans-md hook cursor` should print `"status":"found"`. `{"status":"none"}` means the file is missing, invalid or too large: run `humans-md check` to see why. If your client starts from a desktop app, its `PATH` may not include npm's global `bin`: use the absolute path that `which humans-md` prints.
 
-**Codex**: install the [plugin](https://github.com/cmdai-hq/humans-md-plugins#codex) instead; it needs no global install and loads the plain sentences too. Use this hook where plugins do not load, such as the Codex IDE extension: `~/.codex/hooks.json`, then review and trust the hook in `/hooks`.
+**Codex**: install the [plugin](https://github.com/cmdai-hq/humans-md-plugins#clients) instead; it needs no global install and loads the plain sentences too. Use this hook where plugins do not load, such as the Codex IDE extension: `~/.codex/hooks.json`, then review and trust the hook in `/hooks`.
 
 ```json
 {
@@ -96,7 +96,7 @@ Without an `additionalContextLimit`, Codex limits hook output to about 2,500 tok
 }
 ```
 
-**GitHub Copilot CLI**: the plugin needs no global install and no hook file. See [cmdai-hq/humans-md-plugins](https://github.com/cmdai-hq/humans-md-plugins#github-copilot-cli). To add the hook by hand instead, put a file in `~/.copilot/hooks/`, for example `humans-md.json`.
+**GitHub Copilot CLI**: the plugin needs no global install and no hook file. See [cmdai-hq/humans-md-plugins](https://github.com/cmdai-hq/humans-md-plugins#clients). To add the hook by hand instead, put a file in `~/.copilot/hooks/`, for example `humans-md.json`.
 
 ```json
 {
