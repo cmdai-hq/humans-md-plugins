@@ -58,7 +58,37 @@ function findFiles(dir, predicate, out = []) {
   return out.sort();
 }
 
-/** Parse Agent Skills YAML frontmatter (`key: value`, `key: >-` folded blocks, one-level `metadata:`). */
+/**
+ * Decode a single YAML scalar value without external dependencies (smoke runs without `npm ci`).
+ * Supports double-quoted strings, single-quoted strings, booleans, null, numbers, and plain strings.
+ */
+function decodeYamlScalar(raw, label) {
+  const trimmed = raw.trim();
+  assert.ok(trimmed.length > 0, `${label}: empty scalar value`);
+  assert.doesNotMatch(trimmed, /^[&*!\[{]/, `${label}: unsupported YAML syntax ${JSON.stringify(trimmed)}`);
+  if (trimmed.startsWith('"')) {
+    assert.ok(trimmed.length >= 2 && trimmed.endsWith('"'), `${label}: unterminated double-quoted string ${JSON.stringify(trimmed)}`);
+    try {
+      const parsed = JSON.parse(trimmed);
+      assert.equal(typeof parsed, 'string');
+      return parsed;
+    } catch (err) {
+      assert.fail(`${label}: invalid double-quoted YAML scalar ${JSON.stringify(trimmed)}: ${err.message}`);
+    }
+  }
+  if (trimmed.startsWith("'")) {
+    assert.ok(trimmed.length >= 2 && trimmed.endsWith("'"), `${label}: unterminated single-quoted string ${JSON.stringify(trimmed)}`);
+    const inner = trimmed.slice(1, -1);
+    assert.doesNotMatch(inner.replaceAll("''", ''), /'/, `${label}: unescaped single quote in ${JSON.stringify(trimmed)}`);
+    return inner.replaceAll("''", "'");
+  }
+  if (/^(?:true|false|null|~|-?(?:0|[1-9]\d*)(?:\.\d+)?)$/.test(trimmed)) {
+    return JSON.parse(trimmed === '~' ? 'null' : trimmed);
+  }
+  return trimmed;
+}
+
+/** Parse Agent Skills YAML frontmatter (`key: value`, folded/literal blocks, one-level `metadata:`). */
 function parseFrontmatter(text, label) {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
   assert.ok(match, `${label}: missing YAML frontmatter`);
@@ -70,20 +100,21 @@ function parseFrontmatter(text, label) {
     assert.ok(top, `${label}: unexpected frontmatter line ${JSON.stringify(line)}`);
     const [, key, value] = top;
     assert.ok(!(key in data), `${label}: duplicate key ${key}`);
-    if (value === '>-') {
+    if (value === '>-' || value === '>' || value === '|-' || value === '|') {
       const block = [];
       while (lines[i + 1]?.startsWith('  ')) block.push(lines[++i].trim());
-      data[key] = block.join(' ');
+      data[key] = block.join(value.startsWith('>') ? ' ' : '\n');
     } else if (value === undefined) {
       data[key] = {};
       while (lines[i + 1]?.startsWith('  ')) {
         const nested = /^ {2}([a-z_-]+): (.+)$/.exec(lines[++i]);
         assert.ok(nested, `${label}: unexpected nested line ${JSON.stringify(lines[i])}`);
         const [, k, v] = nested;
-        data[key][k] = /^(true|false|null|~|-?\d+(\.\d+)?)$/.test(v) ? JSON.parse(v === '~' ? 'null' : v) : v;
+        assert.ok(!(k in data[key]), `${label}: duplicate nested key ${key}.${k}`);
+        data[key][k] = decodeYamlScalar(v, `${label} (${key}.${k})`);
       }
     } else {
-      data[key] = value;
+      data[key] = decodeYamlScalar(value, `${label} (${key})`);
     }
   }
   return { data, body: text.slice(match[0].length) };
@@ -113,16 +144,47 @@ function markdownAnchors(text) {
   return anchors;
 }
 
-/** Extract `[label](target)` links outside fenced code blocks and inline code spans. */
+/**
+ * Extract `[label](target)` links outside fenced code blocks and standalone inline code spans,
+ * preserving code-formatted link labels such as ``[`vocabulary.md`](vocabulary.md)``.
+ */
 function markdownLinks(text) {
   const links = [];
   let inFence = false;
   for (const line of text.split('\n')) {
     if (/^\s*```/.test(line)) { inFence = !inFence; continue; }
     if (inFence) continue;
-    // Strip inline code spans so code examples containing `](` do not look like links.
-    const clean = line.replace(/`[^`\n]*`/g, '');
-    for (const match of clean.matchAll(/\[[^\]]+\]\(([^)\s]+)\)/g)) links.push(match[1]);
+    for (let i = 0; i < line.length; i++) {
+      // Skip standalone inline code spans so examples like `` `[x](y)` `` are not treated as links.
+      if (line[i] === '`') {
+        const close = line.indexOf('`', i + 1);
+        if (close === -1) break;
+        i = close;
+        continue;
+      }
+      if (line[i] !== '[') continue;
+      let j = i + 1;
+      let labelLen = 0;
+      while (j < line.length && line[j] !== ']') {
+        if (line[j] === '`') {
+          const close = line.indexOf('`', j + 1);
+          if (close === -1) { j = line.length; break; }
+          labelLen += close - j + 1;
+          j = close + 1;
+        } else {
+          labelLen++;
+          j++;
+        }
+      }
+      if (labelLen > 0 && j < line.length && line[j] === ']' && line[j + 1] === '(') {
+        const endParen = line.indexOf(')', j + 2);
+        if (endParen !== -1) {
+          const target = line.slice(j + 2, endParen).trim().split(/\s+/)[0];
+          if (target) links.push(target);
+          i = endParen;
+        }
+      }
+    }
   }
   return links;
 }
@@ -242,6 +304,8 @@ test('every plugin folder, marketplace file and SKILL.md is accounted for in the
 test('all plugin manifests, marketplaces, packages and skills agree on name, version, metadata and license', () => {
   // CLI binary version equals packages/humans-md/package.json.
   const cliVersion = spawnSync(process.execPath, [bin, '--version'], { encoding: 'utf8', timeout: 10_000 });
+  assert.equal(cliVersion.error, undefined, cliVersion.error?.message);
+  assert.equal(cliVersion.signal, null);
   assert.equal(cliVersion.status, 0);
   assert.equal(cliVersion.stdout.trim(), version);
   assert.equal(pkg.license, rootPkg.license);
@@ -288,7 +352,24 @@ test('all plugin manifests, marketplaces, packages and skills agree on name, ver
     if (item.source?.source === 'github') {
       assert.equal(item.source.repo, 'cmdai-hq/humans-md-plugins', `${market.file}: github repo`);
     }
-    assert.doesNotMatch(read(market.file), /humanload\.eu|mcpServers/i, `${market.file}: private boundary`);
+    assert.doesNotMatch(read(market.file), /humanload\.eu|app\.humanload|mcpServers/i, `${market.file}: private boundary`);
+  }
+
+  // Extended ADR 0043 boundary check across all shipped plugins, skills, packages, hooks, bundles,
+  // marketplaces and docs: no private Humanload endpoints (`humanload.eu`, `app.humanload`) or MCP configs.
+  const shippedFiles = [
+    'README.md',
+    'docs/RELEASING.md',
+    ...MARKETPLACE_CATALOG.map(m => m.file),
+    ...findFiles(join(root, 'plugins'), () => true),
+    ...findFiles(join(root, 'skills'), () => true),
+    ...findFiles(join(root, 'packages/humans-md'), () => true),
+  ];
+  for (const rel of shippedFiles) {
+    assert.notEqual(basename(rel), '.mcp.json', `${rel}: unexpected MCP config`);
+    assert.notEqual(basename(rel), 'mcp.json', `${rel}: unexpected MCP config`);
+    if (rel.endsWith('.png')) continue;
+    assert.doesNotMatch(read(rel), /humanload\.eu|app\.humanload|mcpServers/i, `${rel}: private Humanload/MCP boundary violation`);
   }
 });
 
@@ -303,15 +384,30 @@ test('all SKILL.md files follow the Agent Skills spec and agree with spec/CONTRA
     for (const key of Object.keys(data)) {
       assert.ok(ALLOWED_FIELDS.has(key), `${skillPath}: unknown frontmatter key ${key}`);
     }
+    assert.equal(typeof data.name, 'string', `${skillPath}: name must be a string`);
     assert.equal(data.name, basename(skillDir), `${skillPath}: name matches directory`);
     assert.match(data.name, NAME_PATTERN, `${skillPath}: name pattern`);
     assert.ok(data.name.length <= 64, `${skillPath}: name length`);
+    assert.equal(typeof data.description, 'string', `${skillPath}: description must be a string`);
     assert.ok(data.description.length >= 1 && data.description.length <= 1024, `${skillPath}: description length`);
     if ('compatibility' in data) {
+      assert.equal(typeof data.compatibility, 'string', `${skillPath}: compatibility must be a string`);
       assert.ok(data.compatibility.length >= 1 && data.compatibility.length <= 500, `${skillPath}: compatibility length`);
     }
     assert.equal(data.license, pkg.license, `${skillPath}: license`);
-    assert.equal(data.metadata?.spec, `humans-md ${contract}`, `${skillPath}: metadata.spec matches spec/CONTRACT.json`);
+    assert.ok(data.metadata && typeof data.metadata === 'object', `${skillPath}: metadata mapping required`);
+    for (const [key, value] of Object.entries(data.metadata)) {
+      // `plugins/humans-md/skills/compile` intentionally sets boolean `metadata.internal: true` so
+      // `npx skills add` hides the Claude-plugin-only copy (see test/skill.test.mjs). Every other
+      // metadata value across every skill must be a non-empty string per the Agent Skills spec.
+      if (skillDir === 'plugins/humans-md/skills/compile' && key === 'internal') {
+        assert.equal(value, true, `${skillPath}: metadata.internal must be boolean true`);
+      } else {
+        assert.equal(typeof value, 'string', `${skillPath}: metadata.${key} must be a string`);
+        assert.ok(value.length > 0, `${skillPath}: metadata.${key} must be non-empty`);
+      }
+    }
+    assert.equal(data.metadata.spec, `humans-md ${contract}`, `${skillPath}: metadata.spec matches spec/CONTRACT.json`);
     assert.ok(text.split('\n').length < 500, `${skillPath}: keep under 500 lines`);
     assert.ok(Buffer.byteLength(text) / 3 <= 5000, `${skillPath}: keep under ~5000 tokens`);
     for (const [, pinned] of text.matchAll(/@humans-md\/cli@([^ `\n]+)/g)) {
@@ -320,6 +416,18 @@ test('all SKILL.md files follow the Agent Skills spec and agree with spec/CONTRA
   }
   // Root README also names the pinned spec contract.
   assert.ok(read('README.md').includes(`(\`${contract}\`)`), `README.md: cites spec contract ${contract}`);
+});
+
+test('frontmatter decoder and markdown link extractor handle quoted scalars and code-formatted labels', () => {
+  const { data } = parseFrontmatter('---\nname: "humans-md-compile"\ndescription: ""\ncompatibility: \'Node 22+\'\n---\n', 'synthetic');
+  assert.equal(data.name, 'humans-md-compile');
+  assert.equal(data.description, '');
+  assert.equal(data.compatibility, 'Node 22+');
+  assert.throws(() => parseFrontmatter('---\nname: "unterminated\n---\n', 'bad-quote'));
+  assert.deepEqual(
+    markdownLinks('See [`fields`](references/missing.md), `[ignored](references/nope.md)`, and [vocab](references/vocabulary.md).'),
+    ['references/missing.md', 'references/vocabulary.md'],
+  );
 });
 
 test('all relative links and self-repo anchors in skills, references and READMEs resolve', () => {
@@ -406,13 +514,16 @@ test('every CLI command and flag cited in SKILL.md, references and READMEs is ac
       const isSkill = SKILL_CATALOG.some(s => docRel.startsWith(s + '/'));
       for (const inv of invocations) {
         for (const args of expandInvocationArgs(inv.args, tempHome, profilePath)) {
-          // Run mutating `sync` invocations inside tempHome only; never touch real HOME.
+          // Run CLI probes with cwd and HOME isolated inside tempHome so nothing can ever touch the repo or real HOME.
           const out = spawnSync(process.execPath, [bin, ...args], {
+            cwd: tempHome,
             encoding: 'utf8',
             timeout: 10_000,
             env: { PATH: process.env.PATH, HOME: tempHome },
           });
-          assert.notEqual(out.status, 2, `${docRel}: CLI rejected ${JSON.stringify(inv.raw)} (args=${JSON.stringify(args)}): ${out.stderr.trim()}`);
+          assert.equal(out.error, undefined, `${docRel}: CLI failed to spawn/timed out for ${JSON.stringify(inv.raw)}: ${out.error?.message}`);
+          assert.equal(out.signal, null, `${docRel}: CLI terminated by signal ${out.signal} for ${JSON.stringify(inv.raw)}`);
+          assert.ok(out.status === 0 || out.status === 1, `${docRel}: CLI exited ${out.status} for ${JSON.stringify(inv.raw)} (args=${JSON.stringify(args)}): ${out.stderr.trim()}`);
           assert.doesNotMatch(out.stderr, /^UNSUPPORTED_ARGUMENT\b/, `${docRel}: CLI rejected ${JSON.stringify(inv.raw)}`);
           totalChecked++;
           if (isSkill) skillChecked++;
@@ -424,7 +535,9 @@ test('every CLI command and flag cited in SKILL.md, references and READMEs is ac
 
     // Verify bidirectional flag parity between `humans-md --help` and packages/humans-md/README.md,
     // and ensure no public doc or skill cites non-public/removed CLI subcommands or flags.
-    const help = spawnSync(process.execPath, [bin, '--help'], { encoding: 'utf8', timeout: 10_000 });
+    const help = spawnSync(process.execPath, [bin, '--help'], { cwd: tempHome, encoding: 'utf8', timeout: 10_000 });
+    assert.equal(help.error, undefined, help.error?.message);
+    assert.equal(help.signal, null);
     assert.equal(help.status, 0);
     const cliReadme = read('packages/humans-md/README.md');
     const helpFlags = new Set([...help.stdout.matchAll(/--[a-z-]+/g)].map(m => m[0]));
